@@ -1,0 +1,55 @@
+#!/bin/sh
+
+(
+    host=${FLOOD_OPTION_HOST:-127.0.0.1}
+    port=${FLOOD_OPTION_PORT:-3000}
+    base=${FLOOD_OPTION_BASEURI:-/}
+    ssl=${FLOOD_OPTION_SSL:-false}
+
+    opt() {
+        case $1 in
+            host|h) host=$2 ;;
+            port|p) port=$2 ;;
+            baseuri) base=$2 ;;
+            ssl) ssl=$2 ;;
+        esac
+    }
+
+    shift
+    while [ $# -gt 0 ]; do
+        a=$1; shift
+        case $a in
+            --) break ;;
+            --no-ssl) ssl=false ;;
+            --ssl) case ${1:-} in true|false) ssl=$1; shift ;; *) ssl=true ;; esac ;;
+            --*=*|-?=*) k=${a%%=*}; k=${k#-}; opt "${k#-}" "${a#*=}" ;;
+            --host|-h|--port|-p|--baseuri) [ $# -gt 0 ] && { k=${a#-}; opt "${k#-}" "$1"; shift; } ;;
+        esac
+    done
+
+    case $base in /*) ;; *) base="/$base" ;; esac
+    case $base in */) ;; *) base="$base/" ;; esac
+    case $ssl in true) scheme=https ;; *) scheme=http ;; esac
+
+    socket=
+    case $port in
+        *[!0-9]*)
+            socket=$port
+            authority=localhost
+            ;;
+        *)
+            case $host in
+                ''|0.0.0.0) host=127.0.0.1 ;;
+                ::) host='[::1]' ;;
+                *:*) host="[$host]" ;;
+            esac
+            authority="$host:$port"
+            ;;
+    esac
+
+    esc() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
+    {
+        [ -z "$socket" ] || printf 'unix-socket = "%s"\n' "$(esc "$socket")"
+        printf 'url = "%s"\n' "$(esc "$scheme://$authority$base")"
+    } > /tmp/healthcheck.curl
+) || true
