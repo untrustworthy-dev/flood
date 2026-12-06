@@ -8,7 +8,7 @@ LABEL stage=build
 
 WORKDIR /build
 
-RUN --mount=type=cache,target=/var/cache,sharing=locked apk upgrade && apk add bash ca-certificates curl jq nodejs-24 pnpm tzdata
+RUN --mount=type=cache,target=/var/cache,sharing=locked apk upgrade && apk add bash ca-certificates curl jq nodejs-26 pnpm tzdata
 
 SHELL ["/bin/bash", "-c"]
 
@@ -44,7 +44,7 @@ RUN --mount=type=cache,target=/var/cache,sharing=locked \
     --mount=type=bind,source=files,target=/mnt/files <<ENDRUN
 set -uex
 umask 0022
-apk add --no-interactive bash coreutils curl libcurl-minimal mediainfo nodejs-24 pnpm tzdata
+apk add --no-interactive bash coreutils curl libcurl-minimal mediainfo nodejs-26 pnpm tzdata
 export PNPM_HOME=/opt PATH="/opt/bin:$PATH"
 pnpm install --global --ignore-pnpmfile --ignore-scripts --ignore-workspace --no-hoist --no-lockfile --no-optional --offline --production /mnt/build/flood.tgz
 cp -a /mnt/files/. /
