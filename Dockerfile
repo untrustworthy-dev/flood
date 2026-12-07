@@ -57,7 +57,7 @@ ENV APP_BIN=flood \
     PATH="/opt/bin:$PATH"
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=5 \
   CMD [ "curl", "-fsSgk", "-o", "/dev/null", "--max-time", "2", "-K", "/tmp/healthcheck.curl" ]
-VOLUME [ "/flood", "/ipc/flood", "/ipc/rtorrent", "/downloads" ]
+VOLUME [ "/flood", "/downloads" ]
 USER nonroot
 ENTRYPOINT [ "/entry.sh" ]
-CMD [ "flood", "--rundir=/flood", "--allowedpath=/downloads", "--allowedpath=/ipc/rtorrent", "--port=/ipc/flood/flood.sock", "--baseuri=/flood" ]
+CMD [ "flood", "--rundir=/flood", "--allowedpath=/downloads", "--baseuri=/flood" ]
