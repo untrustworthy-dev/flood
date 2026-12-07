@@ -60,4 +60,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=5 \
 VOLUME [ "/flood", "/downloads" ]
 USER nonroot
 ENTRYPOINT [ "/entry.sh" ]
-CMD [ "flood", "--rundir=/flood", "--allowedpath=/downloads", "--baseuri=/flood" ]
+CMD [ "flood", "--rundir=/flood", "--allowedpath=/downloads" ]
