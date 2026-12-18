@@ -26,12 +26,17 @@ set -uex
 umask 0022
 cd flood
 sed -i -e 's/npm run/pnpm run/g' package.json
+# Use Wolfi's pnpm rather than downloading the packageManager version without a checksum.
+export pnpm_config_pm_on_fail=warn
 export HUSKY=0 CI=true
 pnpm install --ignore-pnpmfile --ignore-scripts --no-hoist --frozen-lockfile --no-runtime
 pnpm run build
-pnpm pack
 unset HUSKY CI
-mv flood-*.tgz /build/flood.tgz
+# Since 4.18 the runtime dependencies are bundled into dist/ and only the prepared package is self-contained.
+node scripts/prepare-npm-package.mjs
+jq -e '((.dependencies // {}) + (.optionalDependencies // {}) + (.peerDependencies // {}) | length == 0) and ((.scripts // {}) | length == 0)' artifacts/npm-package/package.json
+(cd artifacts/npm-package && pnpm pack --pack-destination /build)
+mv /build/flood-*.tgz /build/flood.tgz
 ENDRUN
 
 #===============#
